@@ -1,18 +1,18 @@
 {
   "date": "2026-12-01",
-  "updated_at_utc": "2026-12-01T21:01:31Z",
+  "updated_at_utc": "2026-12-01T21:39:07Z",
   "data_benchmark_label": "2026-12-01（美股最新交易日 · 实盘全量校准）",
   "nvda_support": 150.0,
   "spx_context": {
-    "close": 7404.74,
-    "ret_1d_pct": 0.82,
-    "ma20_dist_pct": 0.29,
+    "close": 7404.2,
+    "ret_1d_pct": 0.81,
+    "ma20_dist_pct": 0.28,
     "nvda_support_level": 150.0
   },
   "stress_index": 40,
   "stress_breakdown": {
-    "dispersion_correlation": 3.25,
-    "volatility_liquidity": 5.28,
+    "dispersion_correlation": 3.18,
+    "volatility_liquidity": 5.16,
     "term_structure_skew": 6.74,
     "options_flow_pc": 3.47,
     "dealer_hedging_flow": 21.33
@@ -93,7 +93,7 @@
   "term_structure": {
     "regime": "Backwardation 倒挂",
     "is_backwardation": true,
-    "vix9d": 19.5,
+    "vix9d": 19.4,
     "vix": 19.3,
     "vxv": 20.8,
     "vanna_threshold": 28.0
@@ -123,14 +123,14 @@
   },
   "dealer_floor_buffer_b": 1.3,
   "metrics": {
-    "vixeq_vix": 2.2,
+    "vixeq_vix": 2.21,
     "dspx": 37.9,
-    "nvda_price": 156.8,
+    "nvda_price": 156.7,
     "vix": 19.3,
-    "vix9d": 19.5,
+    "vix9d": 19.4,
     "vxv": 20.8,
     "vix3m": 20.8,
-    "vvix": 90.5,
+    "vvix": 89.9,
     "vix_vxv": 0.93,
     "vix9d_vix": 1.01,
     "skew": 148.5,
@@ -143,8 +143,8 @@
   },
   "metric_statuses": {
     "vixeq_vix": {
-      "level": "warning",
-      "label": "警戒"
+      "level": "normal",
+      "label": "正常"
     },
     "dspx": {
       "level": "warning",
@@ -274,14 +274,14 @@
     "dealer_agg_gamma": "SpotGamma 人工录入 (2026-12-01)",
     "net_delta_flow": "SpotGamma 人工录入 (2026-12-01)"
   },
-  "vixeq_vix": 2.2,
+  "vixeq_vix": 2.21,
   "dspx": 37.9,
-  "nvda_price": 156.8,
+  "nvda_price": 156.7,
   "vix": 19.3,
-  "vix9d": 19.5,
+  "vix9d": 19.4,
   "vxv": 20.8,
   "vix3m": 20.8,
-  "vvix": 90.5,
+  "vvix": 89.9,
   "vix_vxv": 0.93,
   "vix9d_vix": 1.01,
   "skew": 148.5,
