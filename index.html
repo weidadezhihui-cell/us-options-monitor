@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>美股期权微观结构与流动性踩踏监控仪表盘</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      background-color: #f4f6f9;
+      color: #1e293b;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #1e40af;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+    .card-panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .section-title-bar {
+      border-left: 3px solid #2563eb;
+      padding-left: 10px;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-5 px-3 md:px-6">
+  <div class="max-w-[1380px] mx-auto space-y-4">
+
+    <!-- 顶部状态栏 -->
+    <header class="card-panel p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="bg-slate-900 text-white text-[11px] font-bold tracking-wider px-2 py-0.5 rounded">INSTITUTIONAL MONITOR</span>
+          <h1 class="text-lg md:text-xl font-bold text-slate-900">美股期权微观结构与流动性踩踏监控仪表盘</h1>
+        </div>
+        <p class="text-xs text-slate-500 mt-1.5">
+          数据基准：<span id="data-benchmark" class="font-medium text-slate-700">加载中...</span>
+          <span class="mx-2 text-slate-300">|</span>
+          口径参考：LSEG Datastream / CBOE / SpotGamma / SqueezeMetrics
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- 综合压力指数 -->
+        <div class="bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2 min-w-[205px]">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+            <span>综合压力指数</span>
+            <span class="text-[11px] text-slate-400">0–100 量化加权</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <div class="flex items-baseline">
+              <span id="stress-score" class="text-2xl font-extrabold text-red-600">71</span>
+              <span class="text-xs text-slate-400 ml-1">/ 100</span>
+            </div>
+            <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div id="stress-bar" class="h-full bg-red-500 transition-all duration-300" style="width: 71%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 系统自动判定阶段 -->
+        <div id="stage-badge-box" class="bg-red-50 border border-red-200 rounded-lg px-3.5 py-2">
+          <div class="text-[11px] text-slate-500 mb-0.5">系统自动判定阶段</div>
+          <div class="flex items-center gap-1.5 text-xs md:text-sm font-bold text-red-700">
+            <span id="stage-dot" class="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
+            <span id="stage-badge-text">阶段三：负反馈翻转与 Vanna 踩踏加速期</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 情景推演控制条 -->
+    <div class="card-panel px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-500 mr-1">情景推演：</span>
+        <button onclick="applyScenario('live')" id="btn-live" class="scenario-btn px-3 py-1 rounded text-xs font-medium bg-slate-900 text-white">当前实盘</button>
+        <button onclick="applyScenario('stage1')" id="btn-stage1" class="scenario-btn px-3 py-1 rounded text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">阶段一：高胜率稳态</button>
+        <button onclick="applyScenario('stage2')" id="btn-stage2" class="scenario-btn px-3 py-1 rounded text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">阶段二：偏度与个股预警</button>
+        <button onclick="applyScenario('stage3')" id="btn-stage3" class="scenario-btn px-3 py-1 rounded text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">阶段三升级：宏观全面防御</button>
+        <button onclick="applyScenario('stage4')" id="btn-stage4" class="scenario-btn px-3 py-1 rounded text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">阶段四：OPEX重置/反向Vanna</button>
+      </div>
+      <button onclick="applyScenario('live')" class="px-3 py-1 rounded border border-slate-300 text-xs font-medium text-slate-600 hover:bg-slate-50 flex items-center gap-1">
+        <span>↻</span> 重置为实盘数据
+      </button>
+    </div>
+
+    <!-- 四阶段演化与负反馈闭环 -->
+    <section class="card-panel p-4 space-y-3">
+      <div class="section-title-bar flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-800">期权微观结构四阶段演化与负反馈闭环</h2>
+        <span class="text-[11px] text-slate-400">基于做市商 Gamma/Vanna 对冲机制自动演化</span>
+      </div>
+
+      <!-- 四阶段卡片 -->
+      <div id="stage-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- 动态渲染 -->
+      </div>
+
+      <!-- 核心负反馈传导链 -->
+      <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2.5 flex flex-wrap items-center gap-1.5 text-xs">
+        <span class="font-bold text-slate-700 mr-1">核心负反馈传导链：</span>
+        <div id="feedback-chain-container" class="flex flex-wrap items-center gap-1.5">
+          <!-- 动态渲染 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 三联核心可视化图表区 -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- 左图：波动率期限结构曲线 -->
+      <div class="card-panel p-4 flex flex-col justify-between">
+        <div class="flex items-start justify-between mb-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">波动率期限结构曲线</h3>
+            <p class="text-[11px] text-slate-400">VIX9D / VIX 30D / VXV 3M 实时推算（红线为 28.0 Vanna 阈值）</p>
+          </div>
+          <span id="term-regime-badge" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-red-50 text-red-600 border border-red-200">Backwardation 倒挂</span>
+        </div>
+        <div class="h-44 w-full">
+          <canvas id="termChart"></canvas>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-2 mt-2 border-t border-slate-100 text-center text-xs">
+          <div>
+            <div class="text-[11px] text-slate-400">VIX9D (9天短端)</div>
+            <div id="disp-vix9d" class="font-bold text-slate-800">29.3</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400">VIX (30D基准)</div>
+            <div id="disp-vix" class="font-bold text-red-600">28.4</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400">VXV (3个月远端)</div>
+            <div id="disp-vxv" class="font-bold text-slate-800">27.0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中图：期权放量扩散对比 -->
+      <div class="card-panel p-4 flex flex-col justify-between">
+        <div class="flex items-start justify-between mb-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">期权放量扩散对比 (CBOE Put/Call)</h3>
+            <p class="text-[11px] text-slate-400">当前实值 vs 风险扩散红线阈值 (0.80 / 1.25 / 1.25)</p>
+          </div>
+          <span id="pc-regime-badge" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">个股率先发力</span>
+        </div>
+        <div class="h-44 w-full">
+          <canvas id="pcChart"></canvas>
+        </div>
+        <div class="flex items-center justify-between pt-2 mt-2 border-t border-slate-100 text-[11px] text-slate-500">
+          <span>结构特征：<strong id="pc-structure-note" class="text-slate-700">接近 2022 年初个股率先拥挤特征</strong></span>
+          <span>基准红线：1.25</span>
+        </div>
+      </div>
+
+      <!-- 右图：做市商库存与历史底线水位 -->
+      <div class="card-panel p-4 flex flex-col justify-between">
+        <div class="flex items-start justify-between mb-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">做市商库存与历史底线水位</h3>
+            <p class="text-[11px] text-slate-400">Dealer Agg Gamma (-8.6B 底线) / SPX GEX / Net Delta</p>
+          </div>
+          <span id="dealer-regime-badge" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-red-50 text-red-600 border border-red-200">负 Gamma 加速区</span>
+        </div>
+
+        <div class="space-y-3.5 my-auto py-1">
+          <!-- Dealer Agg Gamma -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-700">SPX Dealer Agg Gamma <span id="tag-agg" class="text-[10px] text-amber-600 font-normal"></span></span>
+              <span id="val-agg-bar" class="font-bold text-red-600">-7.3 $B</span>
+            </div>
+            <div class="relative h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+              <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-400 z-10"></div>
+              <div id="bar-agg" class="h-full bg-red-500 transition-all duration-300" style="width: 14%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+              <span class="text-red-500 font-medium">底线 -8.6B</span>
+              <span>零轴翻转 0.0B</span>
+              <span>正Gamma +10B</span>
+            </div>
+          </div>
+
+          <!-- SPX GEX -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-700">SPX Gamma Exposure (GEX) <span id="tag-gex" class="text-[10px] text-amber-600 font-normal"></span></span>
+              <span id="val-gex-bar" class="font-bold text-red-600">-100.5 $B</span>
+            </div>
+            <div class="relative h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+              <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-400 z-10"></div>
+              <div id="bar-gex" class="h-full bg-red-500 transition-all duration-300" style="width: 12%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+              <span>-$130B (极端)</span>
+              <span>零轴 0B</span>
+              <span>+$130B</span>
+            </div>
+          </div>
+
+          <!-- Net Delta Flow -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-700">Estimated Net Delta Flow <span id="tag-delta" class="text-[10px] text-amber-600 font-normal"></span></span>
+              <span id="val-delta-bar" class="font-bold text-red-600">-110</span>
+            </div>
+            <div class="relative h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+              <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-400 z-10"></div>
+              <div id="bar-delta" class="h-full bg-red-500 transition-all duration-300" style="width: 13%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+              <span>-150 (持续抛压)</span>
+              <span>零轴平衡点</span>
+              <span>+150 (反向买盘)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 mt-2 border-t border-slate-100 text-[11px]">
+          <span class="text-slate-500">距离 -8.6B 历史底线缓冲：</span>
+          <span id="floor-buffer-text" class="font-bold text-red-600">+1.3 $B</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 五大维度核心指标实时监控与压力测试 -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="section-title-bar">
+          <h2 class="text-sm font-bold text-slate-800">五大维度核心指标实时监控与压力测试（支持直接输入或拖动滑块推演）</h2>
+        </div>
+        <div class="flex items-center gap-3 text-xs text-slate-500">
+          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></i>正常</span>
+          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-amber-500 inline-block"></i>警戒</span>
+          <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-red-500 inline-block"></i>触发红线</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- 维度一 -->
+        <div class="card-panel p-4 space-y-3.5">
+          <div class="border-b border-slate-100 pb-2">
+            <h3 class="text-xs font-bold text-slate-800">一、离散与相关性</h3>
+            <p class="text-[11px] text-slate-400">衡量个股分化与抱团交易平仓压力</p>
+          </div>
+          <div id="dim1-controls" class="space-y-3.5"></div>
+        </div>
+
+        <!-- 维度二 -->
+        <div class="card-panel p-4 space-y-3.5">
+          <div class="border-b border-slate-100 pb-2">
+            <h3 class="text-xs font-bold text-slate-800">二、波动率与流动性踩踏</h3>
+            <p class="text-[11px] text-slate-400">监测基准恐慌与对冲工具挤兑红灯</p>
+          </div>
+          <div id="dim2-controls" class="space-y-3.5"></div>
+        </div>
+
+        <!-- 维度三 -->
+        <div class="card-panel p-4 space-y-3.5">
+          <div class="border-b border-slate-100 pb-2">
+            <h3 class="text-xs font-bold text-slate-800">三、期限结构与结构性偏度</h3>
+            <p class="text-[11px] text-slate-400">追踪短端倒挂斜率与尾部保护成本</p>
+          </div>
+          <div id="dim3-controls" class="space-y-3.5"></div>
+        </div>
+
+        <!-- 维度四 -->
+        <div class="card-panel p-4 space-y-3.5">
+          <div class="border-b border-slate-100 pb-2">
+            <h3 class="text-xs font-bold text-slate-800">四、期权流量 (CBOE Put/Call)</h3>
+            <p class="text-[11px] text-slate-400">追踪防御需求从个股向全市场扩散</p>
+          </div>
+          <div id="dim4-controls" class="space-y-3.5"></div>
+        </div>
+
+        <!-- 维度五 -->
+        <div class="card-panel p-4 space-y-3.5 md:col-span-2 lg:col-span-2">
+          <div class="border-b border-slate-100 pb-2">
+            <h3 class="text-xs font-bold text-slate-800">五、做市商敞口 (Hedging Flow)</h3>
+            <p class="text-[11px] text-slate-400">监控 Gamma Flip 翻转与机械抛压乘数</p>
+          </div>
+          <div id="dim5-controls" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 每日复盘 Checklist -->
+    <section class="card-panel p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="section-title-bar">
+          <h2 class="text-sm font-bold text-slate-800">每日复盘 Checklist（支持人工勾选 + 指标自动高亮触发状态）</h2>
+          <p class="text-[11px] text-slate-400">左侧监控“踩踏向宏观防御扩散”，右侧监控“OPEX 交割清零与反向 Vanna 修复”</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-semibold">
+          <span id="risk-badge-count" class="px-2.5 py-1 rounded bg-red-50 text-red-700 border border-red-200">风险触发: 1/4</span>
+          <span id="repair-badge-count" class="px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">修复触发: 0/4</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- 左侧：风险升级确认项 -->
+        <div class="border border-red-200/80 bg-red-50/20 rounded-lg p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-red-700">● 风险升级确认项（向全市场扩散）</span>
+            <span class="text-[11px] text-red-500">满足越多，下行加速风险越高</span>
+          </div>
+          <div id="risk-checklist-container" class="space-y-2"></div>
+        </div>
+
+        <!-- 右侧：止跌与 OPEX 重置确认项 -->
+        <div class="border border-emerald-200/80 bg-emerald-50/20 rounded-lg p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-emerald-700">● 止跌与 OPEX 重置确认项（反向 Vanna 修复）</span>
+            <span class="text-[11px] text-emerald-600">满足越多，空头回补概率越高</span>
+          </div>
+          <div id="repair-checklist-container" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-[11px] text-slate-400 py-2">
+      美股期权微观结构与流动性踩踏监控仪表盘 · 仅用于机构微观结构逻辑推演与复盘参考，不构成投资建议
+    </footer>
+  </div>
+
+  <script>
+    // 预设基准实盘数据（若 ./data/market_data.json 尚未生成则平滑降级使用）
+    const FALLBACK_LIVE_DATA = {
+      date: "2026-12-01",
+      data_benchmark_label: "2026-12-01（内置默认实盘基准 · 等待 Actions 同步）",
+      nvda_support: 150.0,
+      dealer_estimation_flags: {
+        spx_gex: { tag: "" },
+        dealer_agg_gamma: { tag: "" },
+        net_delta_flow: { tag: "" }
+      },
+      metrics: {
+        vixeq_vix: 1.60,
+        dspx: 37.2,
+        nvda_price: 146.0,
+        vix: 28.4,
+        vix9d: 29.3,
+        vxv: 27.0,
+        vvix: 122.0,
+        vix_vxv: 1.05,
+        vix9d_vix: 1.03,
+        skew: 141.0,
+        equity_pc: 0.72,
+        total_pc: 1.05,
+        index_pc: 1.15,
+        spx_gex: -100.5,
+        dealer_agg_gamma: -7.3,
+        net_delta_flow: -110.0
+      }
+    };
+
+    const SCENARIOS = {
+      stage1: {
+        vixeq_vix: 2.35, dspx: 26.5, nvda_price: 162.0,
+        vix: 14.8, vix9d: 13.6, vxv: 16.5, vvix: 86.0,
+        vix_vxv: 0.90, vix9d_vix: 0.92, skew: 148.0,
+        equity_pc: 0.52, total_pc: 0.78, index_pc: 0.90,
+        spx_gex: 45.0, dealer_agg_gamma: 3.8, net_delta_flow: 42.0
+      },
+      stage2: {
+        vixeq_vix: 1.92, dspx: 34.8, nvda_price: 152.5,
+        vix: 21.5, vix9d: 20.8, vxv: 22.0, vvix: 108.0,
+        vix_vxv: 0.98, vix9d_vix: 0.97, skew: 164.0,
+        equity_pc: 0.82, total_pc: 1.02, index_pc: 1.08,
+        spx_gex: -18.0, dealer_agg_gamma: -1.4, net_delta_flow: -22.0
+      },
+      stage3: {
+        vixeq_vix: 1.48, dspx: 42.0, nvda_price: 138.0,
+        vix: 33.5, vix9d: 35.8, vxv: 30.2, vvix: 134.0,
+        vix_vxv: 1.11, vix9d_vix: 1.07, skew: 135.0,
+        equity_pc: 0.88, total_pc: 1.32, index_pc: 1.38,
+        spx_gex: -118.0, dealer_agg_gamma: -9.1, net_delta_flow: -135.0
+      },
+      stage4: {
+        vixeq_vix: 1.78, dspx: 31.0, nvda_price: 149.5,
+        vix: 22.4, vix9d: 21.1, vxv: 23.4, vvix: 102.0,
+        vix_vxv: 0.96, vix9d_vix: 0.94, skew: 144.0,
+        equity_pc: 0.66, total_pc: 0.94, index_pc: 1.04,
+        spx_gex: -12.0, dealer_agg_gamma: -1.1, net_delta_flow: 18.0
+      }
+    };
+
+    const CONTROL_CONFIGS = [
+      { dim: 1, key: "vixeq_vix", label: "VIXEQ / VIX 比值", sub: "红线 < 2.00（高相关性回落）", unit: "x", min: 1.20, max: 2.80, step: 0.01 },
+      { dim: 1, key: "dspx", label: "DSPX 官方离散度指数", sub: "相关性抬升时高位回落", unit: "", min: 15.0, max: 55.0, step: 0.1 },
+      { dim: 1, key: "nvda_price", label: "NVIDIA 股价风向标", sub: "上升通道参考位 ~150", unit: "$", min: 100.0, max: 200.0, step: 0.5 },
+
+      { dim: 2, key: "vix", label: "30天基准 VIX", sub: "红线 > 28.0（触发 Vanna）", unit: "", min: 10.0, max: 45.0, step: 0.1 },
+      { dim: 2, key: "vvix", label: "VVIX（波动率的波动率）", sub: "红线 110–120（流动性挤兑）", unit: "", min: 70.0, max: 165.0, step: 0.5 },
+
+      { dim: 3, key: "vix_vxv", label: "VIX / VXV（远近端倒挂比率）", sub: "红线 > 1.00（Backwardation）", unit: "x", min: 0.75, max: 1.25, step: 0.01 },
+      { dim: 3, key: "vix9d_vix", label: "VIX9D / VIX（极短端爆发斜率）", sub: "红线 > 1.00（极短端反超）", unit: "x", min: 0.75, max: 1.25, step: 0.01 },
+      { dim: 3, key: "skew", label: "CBOE SKEW 偏度指数", sub: "警戒区 160–170；见顶回落切入实值", unit: "", min: 115.0, max: 175.0, step: 0.5 },
+
+      { dim: 4, key: "equity_pc", label: "个股 P/C（灰线）", sub: "红线 > 0.80（2022式个股去杠杆）", unit: "", min: 0.35, max: 1.30, step: 0.01 },
+      { dim: 4, key: "total_pc", label: "全市场综合 P/C（橙线）", sub: "红线 > 1.25（全市场扩散）", unit: "", min: 0.55, max: 1.65, step: 0.01 },
+      { dim: 4, key: "index_pc", label: "指数 P/C（蓝线）", sub: "红线 > 1.25 站稳（宏观全面防御）", unit: "", min: 0.65, max: 1.80, step: 0.01 },
+
+      { dim: 5, key: "spx_gex", label: "SPX GEX 敞口", sub: "零轴翻转（当前估值 -97B~-104B）", unit: "$B", min: -130.0, max: 130.0, step: 0.5 },
+      { dim: 5, key: "dealer_agg_gamma", label: "SPX Dealer Agg Gamma", sub: "历史底线 -8.6 $B / 零轴翻转", unit: "$B", min: -10.0, max: 10.0, step: 0.1 },
+      { dim: 5, key: "net_delta_flow", label: "Estimated Net Delta Flow", sub: "零轴平衡点（负值=机械卖出对冲）", unit: "", min: -150.0, max: 150.0, step: 1.0 }
+    ];
+
+    let liveSnapshot = JSON.parse(JSON.stringify(FALLBACK_LIVE_DATA));
+    let currentState = JSON.parse(JSON.stringify(FALLBACK_LIVE_DATA.metrics));
+    let manualChecks = {};
+    let termChartInstance = null;
+    let pcChartInstance = null;
+    let activeScenario = "live";
+
+    function clamp(val, low, high) {
+      return Math.max(low, Math.min(high, val));
+    }
+
+    function lerpNorm(val, start, end) {
+      if (Math.abs(end - start) < 1e-9) return 0;
+      return clamp((val - start) / (end - start), 0, 1);
+    }
+
+    // 与后端 Python 完全一致的 1:1 量化状态机
+    function computeQuantModel(m) {
+      const nvdaSup = liveSnapshot.nvda_support || 150.0;
+
+      // 单指标状态
+      const st = {};
+      st.vixeq_vix = m.vixeq_vix < 2.0 ? ["danger", "触发红线"] : (m.vixeq_vix <= 2.2 ? ["warning", "警戒"] : ["normal", "正常"]);
+      st.dspx = m.dspx >= 40.0 ? ["danger", "触发红线"] : (m.dspx >= 33.0 ? ["warning", "警戒"] : ["normal", "正常"]);
+      st.nvda_price = m.nvda_price < nvdaSup ? ["danger", "触发红线"] : (m.nvda_price <= nvdaSup * 1.035 ? ["warning", "警戒"] : ["normal", "正常"]);
+
+      st.vix = m.vix > 28.0 ? ["danger", "触发红线"] : (m.vix >= 20.0 ? ["warning", "警戒"] : ["normal", "正常"]);
+      st.vvix = m.vvix >= 120.0 ? ["danger", "触发红线"] : (m.vvix >= 110.0 ? ["warning", "警戒"] : ["normal", "正常"]);
+
+      st.vix_vxv = m.vix_vxv > 1.0 ? ["danger", "触发红线"] : (m.vix_vxv >= 0.95 ? ["warning", "警戒"] : ["normal", "正常"]);
+      st.vix9d_vix = m.vix9d_vix > 1.0 ? ["danger", "触发红线"] : (m.vix9d_vix >= 0.95 ? ["warning", "警戒"] : ["normal", "正常"]);
+      st.skew = ((m.vix >= 25.0 && m.skew <= 145.0) || m.skew >= 168.0) ? ["danger", "触发红线"] : (m.skew >= 158.0 ? ["warning", "警戒"] : ["normal", "正常"]);
+
+      st.equity_pc = m.equity_pc > 0.80 ? ["danger", "触发红线"] : (m.equity_pc >= 0.68 ? ["warning", "警戒"] : ["normal", "正常"]);
+      st.total_pc = m.total_pc > 1.25 ? ["danger", "触发红线"] : (m.total_pc >= 0.95 ? ["warning", "警戒"] : ["normal", "正常"]);
+      st.index_pc = m.index_pc > 1.25 ? ["danger", "触发红线"] : (m.index_pc >= 1.05 ? ["warning", "警戒"] : ["normal", "正常"]);
+
+      st.spx_gex = m.spx_gex < -30.0 ? ["danger", "触发红线"] : (m.spx_gex < 0.0 ? ["warning", "警戒"] : ["normal", "正常"]);
+      st.dealer_agg_gamma = m.dealer_agg_gamma < -2.0 ? ["danger", "触发红线"] : (m.dealer_agg_gamma < 0.0 ? ["warning", "警戒"] : ["normal", "正常"]);
+      st.net_delta_flow = m.net_delta_flow < -30.0 ? ["danger", "触发红线"] : (m.net_delta_flow < 0.0 ? ["warning", "警戒"] : ["normal", "正常"]);
+
+      // 综合压力指数 (0 - 100)
+      const dim1 = lerpNorm(m.vixeq_vix, 2.30, 1.40) * 8.0 + lerpNorm(m.dspx, 25.0, 45.0) * 3.0 + lerpNorm(m.nvda_price, nvdaSup * 1.0667, nvdaSup * 0.8667) * 4.0;
+      const dim2 = lerpNorm(m.vix, 14.0, 33.0) * 15.0 + lerpNorm(m.vvix, 85.0, 135.0) * 10.0;
+      const sSkew = (m.vix >= 25.0 && m.skew <= 148.0) ? lerpNorm(m.skew, 152.0, 128.0) * 4.0 : lerpNorm(m.skew, 145.0, 170.0) * 4.0;
+      const dim3 = lerpNorm(m.vix_vxv, 0.88, 1.10) * 9.0 + lerpNorm(m.vix9d_vix, 0.88, 1.10) * 7.0 + sSkew;
+      const dim4 = lerpNorm(m.equity_pc, 0.50, 0.95) * 5.0 + lerpNorm(m.total_pc, 0.75, 1.40) * 5.0 + lerpNorm(m.index_pc, 0.85, 1.50) * 5.0;
+      const dim5 = lerpNorm(m.spx_gex, 40.0, -120.0) * 9.0 + lerpNorm(m.dealer_agg_gamma, 4.0, -9.5) * 9.0 + lerpNorm(m.net_delta_flow, 50.0, -140.0) * 7.0;
+      const stressScore = Math.round(clamp(dim1 + dim2 + dim3 + dim4 + dim5, 0, 100));
+
+      // Checklist 自动判定
+      const riskItems = [
+        { id: "risk_1", title: "个股 P/C 突破 0.80 且全市场 P/C 冲击 1.25", sub: "确认高估值/拥挤个股去杠杆向全市场扩散", auto: m.equity_pc > 0.80 && m.total_pc >= 1.25 },
+        { id: "risk_2", title: "指数 P/C 放量站稳 1.25 上方（机构全面宏观防御）", sub: "连续突破基准线，标志宏观对冲全面打开", auto: m.index_pc >= 1.25 },
+        { id: "risk_3", title: "SPX Dealer Agg Gamma 有效跌破 -8.6B 历史底线", sub: "做市商流动性缓冲彻底击穿历史极值区间", auto: m.dealer_agg_gamma < -8.6 },
+        { id: "risk_4", title: "VIX > 28、VIX/VXV > 1.00 且 VVIX 持续跃居 110 上方", sub: "Vanna 顺风持续恶化，对冲工具维持挤兑状态", auto: m.vix > 28.0 && m.vix_vxv > 1.00 && m.vvix > 110.0 }
+      ];
+
+      const repairItems = [
+        { id: "repair_1", title: "月度 OPEX 交割日落地，Net Delta 与 GEX 出现周期性重置回拉", sub: "SPX GEX 收窄至 -30B 以上或 Net Delta 回升至零轴上方", auto: m.spx_gex >= -30.0 || m.net_delta_flow >= 0.0 },
+        { id: "repair_2", title: "VVIX 率先跌回 110 红线下方（尾险挤兑降温）", sub: "对 VIX 看涨期权的恐慌性抢筹退潮", auto: m.vvix < 110.0 },
+        { id: "repair_3", title: "VIX/VXV 与 VIX9D/VIX 双双回落至 1.00 以下（解除 Vanna 倒挂条件）", sub: "波动率期限结构由 Backwardation 恢复至 Contango", auto: m.vix_vxv < 1.00 && m.vix9d_vix < 1.00 },
+        { id: "repair_4", title: "VIXEQ/VIX 在 1.6 附近止跌企稳，隐含相关性停止飙升", sub: "离散交易平仓止血（VIXEQ/VIX >= 1.70 且 VIX < 25）", auto: m.vixeq_vix >= 1.70 && m.vix < 25.0 }
+      ];
+
+      const repairCount = repairItems.filter(i => i.auto).length;
+
+      // 四阶段判定
+      const isStage4 = (m.spx_gex < 15.0 && m.spx_gex >= -45.0 && m.net_delta_flow >= -15.0 && m.vvix < 110.0 && m.vix_vxv < 1.00 && m.vix9d_vix < 1.00 && m.vix >= 16.5 && m.vix < 28.0 && repairCount >= 2);
+      const isStage3 = ((m.vix >= 28.0 && (m.vix_vxv >= 1.00 || m.vix9d_vix >= 1.00)) || (m.spx_gex <= -50.0 && m.dealer_agg_gamma <= -4.0 && m.vvix >= 110.0) || stressScore >= 65);
+      const isStage2 = (m.skew >= 158.0 || m.equity_pc >= 0.78 || m.vixeq_vix < 2.00 || m.vvix >= 105.0 || m.spx_gex < 0.0 || stressScore >= 35);
+
+      let activeStage = 1;
+      let badgeText = "阶段一：缩量与离散稳态期";
+      if (isStage4) {
+        activeStage = 4;
+        badgeText = "阶段四：极端出清与反向 Vanna 修复期";
+      } else if (isStage3) {
+        activeStage = 3;
+        const upgraded = m.dealer_agg_gamma < -8.6 || (m.index_pc >= 1.25 && m.total_pc >= 1.25) || stressScore >= 85;
+        badgeText = upgraded ? "阶段三（升级）：宏观全面防御与流动性击穿期" : "阶段三：负反馈翻转与 Vanna 踩踏加速期";
+      } else if (isStage2) {
+        activeStage = 2;
+        badgeText = "阶段二：拥挤见顶与先遣撤退期";
+      }
+
+      // 7 节点传导链
+      const chain = [
+        { name: "相关性抬升", state: m.vixeq_vix < 1.80 ? "danger" : (m.vixeq_vix < 2.00 ? "warning" : "normal") },
+        { name: "离散交易降杠杆平仓", state: (m.vixeq_vix < 1.70 && m.dspx >= 35.0) ? "danger" : (m.vixeq_vix < 2.00 ? "warning" : "normal") },
+        { name: "机械买盘消失 & 负Gamma/负Delta顺风", state: (m.spx_gex < -30.0 && m.net_delta_flow < -30.0) ? "danger" : (m.spx_gex < 0 ? "warning" : "normal") },
+        { name: "VIX/VVIX跳升 & 期限倒挂", state: (m.vvix >= 115.0 && m.vix_vxv > 1.00) ? "danger" : ((m.vvix >= 110.0 || m.vix_vxv >= 0.98) ? "warning" : "normal") },
+        { name: "Vanna触发", state: (m.vix > 28.0 && m.vix_vxv > 1.00) ? "warning" : "normal" },
+        { name: "机械式砸盘加速器", state: (m.vix > 28.0 && m.spx_gex < -50.0 && m.net_delta_flow < -50.0) ? "danger" : (m.net_delta_flow < -30.0 ? "warning" : "normal") },
+        { name: "全市场P/C放量扩散 / OPEX出清", state: (m.index_pc >= 1.25 || m.total_pc >= 1.25 || m.dealer_agg_gamma < -8.6) ? "danger" : (m.index_pc >= 1.10 ? "warning" : "normal") }
+      ];
+
+      return { statuses: st, stressScore, activeStage, badgeText, riskItems, repairItems, chain };
+    }
+
+    function buildControlPanels() {
+      [1, 2, 3, 4, 5].forEach(d => {
+        document.getElementById(`dim${d}-controls`).innerHTML = "";
+      });
+
+      CONTROL_CONFIGS.forEach(cfg => {
+        const container = document.getElementById(`dim${cfg.dim}-controls`);
+        const div = document.createElement("div");
+        div.className = "space-y-1.5";
+        div.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+                <span id="dot-${cfg.key}" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>${cfg.label}</span>
+              </div>
+              <div class="text-[10px] text-slate-400">${cfg.sub}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input type="number" id="num-${cfg.key}" min="${cfg.min}" max="${cfg.max}" step="${cfg.step}" value="${currentState[cfg.key]}"
+                class="w-16 px-1.5 py-0.5 text-right text-xs font-bold border border-slate-300 rounded bg-slate-50 focus:bg-white focus:border-blue-500 outline-none" />
+              <span class="text-[11px] text-slate-400 w-4">${cfg.unit}</span>
+              <span id="pill-${cfg.key}" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">正常</span>
+            </div>
+          </div>
+          <input type="range" id="rng-${cfg.key}" min="${cfg.min}" max="${cfg.max}" step="${cfg.step}" value="${currentState[cfg.key]}" />
+        `;
+        container.appendChild(div);
+
+        const numEl = div.querySelector(`#num-${cfg.key}`);
+        const rngEl = div.querySelector(`#rng-${cfg.key}`);
+
+        rngEl.addEventListener("input", e => {
+          const val = parseFloat(e.target.value);
+          currentState[cfg.key] = val;
+          numEl.value = val;
+          if (cfg.key === "vix" || cfg.key === "vxv") {
+            currentState.vix_vxv = parseFloat((currentState.vix / Math.max(currentState.vxv, 1)).toFixed(2));
+            syncControlInputs("vix_vxv");
+          }
+          if (cfg.key === "vix" || cfg.key === "vix9d") {
+            currentState.vix9d_vix = parseFloat((currentState.vix9d / Math.max(currentState.vix, 1)).toFixed(2));
+            syncControlInputs("vix9d_vix");
+          }
+          renderDashboard();
+        });
+
+        numEl.addEventListener("change", e => {
+          let val = parseFloat(e.target.value);
+          if (isNaN(val)) val = currentState[cfg.key];
+          val = clamp(val, cfg.min, cfg.max);
+          currentState[cfg.key] = val;
+          numEl.value = val;
+          rngEl.value = val;
+          renderDashboard();
+        });
+      });
+    }
+
+    function syncControlInputs(key) {
+      const numEl = document.getElementById(`num-${key}`);
+      const rngEl = document.getElementById(`rng-${key}`);
+      if (numEl && rngEl) {
+        numEl.value = currentState[key];
+        rngEl.value = currentState[key];
+      }
+    }
+
+    function syncAllControlInputs() {
+      CONTROL_CONFIGS.forEach(cfg => {
+        currentState[cfg.key] = clamp(currentState[cfg.key], cfg.min, cfg.max);
+        syncControlInputs(cfg.key);
+      });
+    }
+
+    function initCharts() {
+      const ctxTerm = document.getElementById("termChart").getContext("2d");
+      termChartInstance = new Chart(ctxTerm, {
+        type: "line",
+        data: {
+          labels: ["VIX9D (9天短端)", "VIX (30天基准)", "VXV (3个月远端)"],
+          datasets: [
+            {
+              label: "当前期限结构",
+              data: [29.3, 28.4, 27.0],
+              borderColor: "#dc2626",
+              backgroundColor: "rgba(220, 38, 38, 0.08)",
+              borderWidth: 2.5,
+              pointBackgroundColor: "#dc2626",
+              pointRadius: 4,
+              fill: true,
+              tension: 0.2
+            },
+            {
+              label: "Vanna 触发阈值 (28.0)",
+              data: [28.0, 28.0, 28.0],
+              borderColor: "#94a3b8",
+              borderDash: [5, 5],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 10 } } } },
+          scales: {
+            y: { min: 10, max: 42, grid: { color: "#f1f5f9" }, ticks: { font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+
+      const ctxPc = document.getElementById("pcChart").getContext("2d");
+      pcChartInstance = new Chart(ctxPc, {
+        type: "bar",
+        data: {
+          labels: ["个股 P/C (灰线)", "全市场 P/C (橙线)", "指数 P/C (蓝线)"],
+          datasets: [
+            {
+              label: "当前实值",
+              data: [0.72, 1.05, 1.15],
+              backgroundColor: ["#475569", "#ea580c", "#2563eb"],
+              borderRadius: 4,
+              barPercentage: 0.55
+            },
+            {
+              label: "红线阈值",
+              data: [0.80, 1.25, 1.25],
+              backgroundColor: "rgba(239, 68, 68, 0.12)",
+              borderColor: "#ef4444",
+              borderWidth: 1.5,
+              borderRadius: 4,
+              barPercentage: 0.55
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 10 } } } },
+          scales: {
+            y: { min: 0, max: 1.6, grid: { color: "#f1f5f9" }, ticks: { font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    function renderDashboard() {
+      const m = currentState;
+      const res = computeQuantModel(m);
+
+      // 1. 顶部压力指数与阶段徽标
+      const scoreEl = document.getElementById("stress-score");
+      const barEl = document.getElementById("stress-bar");
+      scoreEl.textContent = res.stressScore;
+      barEl.style.width = `${res.stressScore}%`;
+
+      if (res.stressScore >= 65) {
+        scoreEl.className = "text-2xl font-extrabold text-red-600";
+        barEl.className = "h-full bg-red-500 transition-all duration-300";
+      } else if (res.stressScore >= 35) {
+        scoreEl.className = "text-2xl font-extrabold text-amber-600";
+        barEl.className = "h-full bg-amber-500 transition-all duration-300";
+      } else {
+        scoreEl.className = "text-2xl font-extrabold text-emerald-600";
+        barEl.className = "h-full bg-emerald-500 transition-all duration-300";
+      }
+
+      const badgeBox = document.getElementById("stage-badge-box");
+      const badgeText = document.getElementById("stage-badge-text");
+      const stageDot = document.getElementById("stage-dot");
+      badgeText.textContent = res.badgeText;
+      if (res.activeStage === 3) {
+        badgeBox.className = "bg-red-50 border border-red-200 rounded-lg px-3.5 py-2";
+        badgeText.className = "text-xs md:text-sm font-bold text-red-700";
+        stageDot.className = "w-2 h-2 rounded-full bg-red-600 animate-pulse";
+      } else if (res.activeStage === 2) {
+        badgeBox.className = "bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2";
+        badgeText.className = "text-xs md:text-sm font-bold text-amber-700";
+        stageDot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
+      } else {
+        badgeBox.className = "bg-emerald-50 border border-emerald-200 rounded-lg px-3.5 py-2";
+        badgeText.className = "text-xs md:text-sm font-bold text-emerald-700";
+        stageDot.className = "w-2 h-2 rounded-full bg-emerald-500";
+      }
+
+      // 2. 四阶段卡片
+      const stageMeta = [
+        { num: 1, code: "STAGE 01", name: "缩量与离散稳态期", desc: "低指数波 + 买个股卖指数低相关性；做市商正 Gamma 充当减震器，机械买盘托举权重股。" },
+        { num: 2, code: "STAGE 02", name: "拥挤见顶与先遣撤退期", desc: "CBOE SKEW 跃升 160–170 尾部买盘激增；个股 P/C 率先爬坡抬头，龙头上升通道松动。" },
+        { num: 3, code: "STAGE 03", name: "负反馈翻转与 Vanna 踩踏加速期", desc: "离散平仓，VIX > 28 触发期限倒挂，VVIX 破红线；负 Gamma 与 Vanna 双重顺风迫使做市商砸盘。" },
+        { num: 4, code: "STAGE 04", name: "极端出清与反向 Vanna 修复期", desc: "月度 OPEX 交割清零空头 Put 获利了结；VVIX 回落与隐含波动率压缩触发反向 Vanna 空头回补。" }
+      ];
+
+      const stageGrid = document.getElementById("stage-cards-grid");
+      stageGrid.innerHTML = stageMeta.map(s => {
+        const isActive = s.num === res.activeStage;
+        const isPassed = s.num < res.activeStage;
+        const borderCls = isActive ? "border-2 border-red-500 bg-red-50/20" : "border border-slate-200 bg-white";
+        const pillCls = isActive
+          ? "bg-red-600 text-white"
+          : (isPassed ? "bg-slate-100 text-slate-500" : "bg-slate-50 text-slate-400 border border-slate-200");
+        const pillLabel = isActive ? "当前激活" : (isPassed ? "已演进" : "观察中");
+        return `
+          <div class="rounded-lg p-3 ${borderCls} transition-all">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-bold tracking-wider ${isActive ? 'text-red-600' : 'text-slate-400'}">${s.code}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${pillCls}">${pillLabel}</span>
+            </div>
+            <div class="text-xs font-bold text-slate-900 mb-1">${s.name}</div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">${s.desc}</p>
+          </div>
+        `;
+      }).join("");
+
+      // 3. 负反馈传导链
+      const chainEl = document.getElementById("feedback-chain-container");
+      chainEl.innerHTML = res.chain.map((node, idx) => {
+        let cls = "bg-white border-slate-200 text-slate-600";
+        if (node.state === "danger") cls = "bg-red-50 border-red-300 text-red-700 font-bold";
+        else if (node.state === "warning") cls = "bg-amber-50 border-amber-300 text-amber-800 font-semibold";
+        const arrow = idx < res.chain.length - 1 ? `<span class="text-slate-400">→</span>` : "";
+        return `<span class="px-2 py-0.5 rounded border text-[11px] ${cls}">${node.name}</span>${arrow}`;
+      }).join("");
+
+      // 4. 更新三联图表与水位条
+      const vix9dEst = parseFloat((m.vix * m.vix9d_vix).toFixed(1));
+      const vxvEst = parseFloat((m.vix / Math.max(m.vix_vxv, 0.5)).toFixed(1));
+      document.getElementById("disp-vix9d").textContent = vix9dEst.toFixed(1);
+      document.getElementById("disp-vix").textContent = m.vix.toFixed(1);
+      document.getElementById("disp-vxv").textContent = vxvEst.toFixed(1);
+
+      const isBack = m.vix_vxv > 1.0 || m.vix9d_vix > 1.0;
+      const termBadge = document.getElementById("term-regime-badge");
+      termBadge.textContent = isBack ? "Backwardation 倒挂" : "Contango 正向";
+      termBadge.className = isBack
+        ? "px-2 py-0.5 rounded text-[11px] font-semibold bg-red-50 text-red-600 border border-red-200"
+        : "px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+
+      if (termChartInstance) {
+        termChartInstance.data.datasets[0].data = [vix9dEst, m.vix, vxvEst];
+        termChartInstance.data.datasets[0].borderColor = isBack ? "#dc2626" : "#10b981";
+        termChartInstance.data.datasets[0].pointBackgroundColor = isBack ? "#dc2626" : "#10b981";
+        termChartInstance.update("none");
+      }
+
+      if (pcChartInstance) {
+        pcChartInstance.data.datasets[0].data = [m.equity_pc, m.total_pc, m.index_pc];
+        pcChartInstance.update("none");
+      }
+
+      // P/C 扩散阶段徽标与结构特征
+      const pcBadge = document.getElementById("pc-regime-badge");
+      const pcNote = document.getElementById("pc-structure-note");
+      if (m.index_pc >= 1.25 || m.total_pc >= 1.25) {
+        pcBadge.textContent = "全市场宏观防御";
+        pcBadge.className = "px-2 py-0.5 rounded text-[11px] font-semibold bg-red-50 text-red-600 border border-red-200";
+        pcNote.textContent = "指数与综合 P/C 同步破 1.25，机构宏观对冲全面打开";
+      } else if (m.equity_pc > 0.80 || m.total_pc >= 0.95) {
+        pcBadge.textContent = "个股率先发力";
+        pcBadge.className = "px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200";
+        pcNote.textContent = "接近 2022 年初个股率先拥挤特征";
+      } else {
+        pcBadge.textContent = "防御需求低位";
+        pcBadge.className = "px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+        pcNote.textContent = "Put 需求整体平稳，尚未出现集中避险";
+      }
+
+      // 做市商库存阶段徽标
+      const dealerBadge = document.getElementById("dealer-regime-badge");
+      if (m.dealer_agg_gamma < -8.6 || m.spx_gex <= -100.0) {
+        dealerBadge.textContent = "历史底线击穿区";
+        dealerBadge.className = "px-2 py-0.5 rounded text-[11px] font-semibold bg-red-50 text-red-600 border border-red-200";
+      } else if (m.spx_gex < 0.0 || m.dealer_agg_gamma < 0.0) {
+        dealerBadge.textContent = "负 Gamma 加速区";
+        dealerBadge.className = "px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200";
+      } else {
+        dealerBadge.textContent = "正 Gamma 减震区";
+        dealerBadge.className = "px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+      }
+
+      // 做市商水位条
+      const flags = liveSnapshot.dealer_estimation_flags || {};
+      document.getElementById("tag-agg").textContent = (flags.dealer_agg_gamma && flags.dealer_agg_gamma.tag) || "";
+      document.getElementById("tag-gex").textContent = (flags.spx_gex && flags.spx_gex.tag) || "";
+      document.getElementById("tag-delta").textContent = (flags.net_delta_flow && flags.net_delta_flow.tag) || "";
+
+      document.getElementById("val-agg-bar").textContent = `${m.dealer_agg_gamma.toFixed(1)} $B`;
+      document.getElementById("val-gex-bar").textContent = `${m.spx_gex.toFixed(1)} $B`;
+      document.getElementById("val-delta-bar").textContent = `${Math.round(m.net_delta_flow)}`;
+
+      document.getElementById("bar-agg").style.width = `${clamp(((m.dealer_agg_gamma + 10) / 20) * 100, 3, 97)}%`;
+      document.getElementById("bar-gex").style.width = `${clamp(((m.spx_gex + 130) / 260) * 100, 3, 97)}%`;
+      document.getElementById("bar-delta").style.width = `${clamp(((m.net_delta_flow + 150) / 300) * 100, 3, 97)}%`;
+
+      ["agg", "gex", "delta"].forEach(k => {
+        const map = { agg: m.dealer_agg_gamma, gex: m.spx_gex, delta: m.net_delta_flow };
+        const isNeg = map[k] < 0;
+        document.getElementById(`bar-${k}`).className = `h-full transition-all duration-300 ${isNeg ? 'bg-red-500' : 'bg-emerald-500'}`;
+        document.getElementById(`val-${k}-bar`).className = `font-bold ${isNeg ? 'text-red-600' : 'text-emerald-600'}`;
+      });
+
+      const buf = (m.dealer_agg_gamma - (-8.6)).toFixed(1);
+      document.getElementById("floor-buffer-text").textContent = `${buf >= 0 ? '+' : ''}${buf}$B`;
+      document.getElementById("floor-buffer-text").className = `font-bold ${buf >= 0 ? 'text-red-600' : 'text-red-700'}`;
+
+      // 5. 更新五大维度滑块徽章颜色
+      Object.entries(res.statuses).forEach(([key, [lvl, lbl]]) => {
+        const dot = document.getElementById(`dot-${key}`);
+        const pill = document.getElementById(`pill-${key}`);
+        if (!dot || !pill) return;
+        pill.textContent = lbl;
+        if (lvl === "danger") {
+          dot.className = "w-2 h-2 rounded-full bg-red-500";
+          pill.className = "px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-50 text-red-600 border border-red-200 whitespace-nowrap";
+        } else if (lvl === "warning") {
+          dot.className = "w-2 h-2 rounded-full bg-amber-500";
+          pill.className = "px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap";
+        } else {
+          dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+          pill.className = "px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap";
+        }
+      });
+
+      // 6. 更新底部 Checklist
+      let riskActiveCount = 0;
+      document.getElementById("risk-checklist-container").innerHTML = res.riskItems.map(item => {
+        const checked = manualChecks[item.id] !== undefined ? manualChecks[item.id] : item.auto;
+        if (checked) riskActiveCount++;
+        return `
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded border cursor-pointer transition-all ${checked ? 'border-red-300 bg-red-50/70' : 'border-slate-200 bg-white hover:bg-slate-50'}">
+            <div class="flex items-start gap-2.5">
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleCheck('${item.id}', this.checked)"
+                class="mt-0.5 w-3.5 h-3.5 accent-red-600 cursor-pointer" />
+              <div>
+                <div class="text-[11px] font-semibold leading-snug ${checked ? 'text-red-700' : 'text-slate-700'}">${item.title}</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">${item.sub}</div>
+              </div>
+            </div>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap ${item.auto ? 'bg-red-600 text-white' : 'bg-slate-100 text-slate-400'}">${item.auto ? '指标已触发' : '未触发'}</span>
+          </label>
+        `;
+      }).join("");
+
+      let repairActiveCount = 0;
+      document.getElementById("repair-checklist-container").innerHTML = res.repairItems.map(item => {
+        const checked = manualChecks[item.id] !== undefined ? manualChecks[item.id] : item.auto;
+        if (checked) repairActiveCount++;
+        return `
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded border cursor-pointer transition-all ${checked ? 'border-emerald-300 bg-emerald-50/70' : 'border-slate-200 bg-white hover:bg-slate-50'}">
+            <div class="flex items-start gap-2.5">
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleCheck('${item.id}', this.checked)"
+                class="mt-0.5 w-3.5 h-3.5 accent-emerald-600 cursor-pointer" />
+              <div>
+                <div class="text-[11px] font-semibold leading-snug ${checked ? 'text-emerald-700' : 'text-slate-700'}">${item.title}</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">${item.sub}</div>
+              </div>
+            </div>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap ${item.auto ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400'}">${item.auto ? '指标已触发' : '未触发'}</span>
+          </label>
+        `;
+      }).join("");
+
+      document.getElementById("risk-badge-count").textContent = `风险触发: ${riskActiveCount}/${res.riskItems.length}`;
+      document.getElementById("repair-badge-count").textContent = `修复触发: ${repairActiveCount}/${res.repairItems.length}`;
+    }
+
+    function toggleCheck(id, checked) {
+      manualChecks[id] = checked;
+      renderDashboard();
+    }
+
+    function applyScenario(name) {
+      const base = (name === "live") ? liveSnapshot.metrics : SCENARIOS[name];
+      if (!base) return;
+
+      currentState = Object.assign(
+        JSON.parse(JSON.stringify(liveSnapshot.metrics)),
+        JSON.parse(JSON.stringify(base))
+      );
+      manualChecks = {};
+      activeScenario = name;
+
+      syncAllControlInputs();
+      updateScenarioButtons();
+      renderDashboard();
+    }
+
+    function updateScenarioButtons() {
+      ["live", "stage1", "stage2", "stage3", "stage4"].forEach(name => {
+        const btn = document.getElementById(`btn-${name}`);
+        if (!btn) return;
+        btn.className = (name === activeScenario)
+          ? "scenario-btn px-3 py-1 rounded text-xs font-medium bg-slate-900 text-white"
+          : "scenario-btn px-3 py-1 rounded text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200";
+      });
+    }
+
+    // 读取 Actions 同步生成的实盘快照，失败则保留内置 FALLBACK 基准
+    async function loadLiveData() {
+      const label = document.getElementById("data-benchmark");
+      try {
+        const resp = await fetch(`./data/market_data.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const json = await resp.json();
+
+        liveSnapshot = {
+          date: json.date || FALLBACK_LIVE_DATA.date,
+          data_benchmark_label: json.data_benchmark_label || json.date || FALLBACK_LIVE_DATA.data_benchmark_label,
+          nvda_support: json.nvda_support || FALLBACK_LIVE_DATA.nvda_support,
+          dealer_estimation_flags: json.dealer_estimation_flags || FALLBACK_LIVE_DATA.dealer_estimation_flags,
+          metrics: Object.assign(JSON.parse(JSON.stringify(FALLBACK_LIVE_DATA.metrics)), json.metrics || {})
+        };
+        label.textContent = liveSnapshot.data_benchmark_label;
+      } catch (err) {
+        liveSnapshot = JSON.parse(JSON.stringify(FALLBACK_LIVE_DATA));
+        label.textContent = FALLBACK_LIVE_DATA.data_benchmark_label;
+        console.warn("未能加载 ./data/market_data.json，已降级使用内置基准：", err);
+      }
+
+      if (activeScenario === "live") applyScenario("live");
+    }
+
+    buildControlPanels();
+    initCharts();
+    renderDashboard();
+    loadLiveData();
+  </script>
+</body>
+</html>

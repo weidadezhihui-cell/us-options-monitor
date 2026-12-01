@@ -1,0 +1,18 @@
+{
+  "_comment": "每日盘后/盘前花 10 秒填入最新交易日与 SpotGamma / SqueezeMetrics 数据。只有当 date 与美股最新交易日严格一致且数值不为 null 时才生效；否则自动启用量化回归估算。",
+  "date": "2026-12-01",
+  "is_monthly_opex": false,
+  "nvda_support_level": 150.0,
+  "dealer_metrics": {
+    "spx_gex": -100.5,
+    "dealer_agg_gamma": -7.3,
+    "net_delta_flow": -110.0
+  },
+  "optional_overrides": {
+    "vixeq_vix": null,
+    "dspx": null,
+    "equity_pc": null,
+    "total_pc": null,
+    "index_pc": null
+  }
+}
