@@ -1,21 +1,21 @@
 {
-  "date": "2026-12-02",
-  "updated_at_utc": "2026-12-02T17:19:25Z",
-  "data_benchmark_label": "2026-12-02（美股最新交易日 · 含模型估算项）",
+  "date": "2026-12-03",
+  "updated_at_utc": "2026-12-03T21:25:25Z",
+  "data_benchmark_label": "2026-12-03（美股最新交易日 · 含模型估算项）",
   "nvda_support": 150.0,
   "spx_context": {
-    "close": 7403.67,
-    "ret_1d_pct": -0.01,
-    "ma20_dist_pct": 0.39,
+    "close": 7405.98,
+    "ret_1d_pct": 0.06,
+    "ma20_dist_pct": 0.61,
     "nvda_support_level": 150.0
   },
-  "stress_index": 21,
+  "stress_index": 19,
   "stress_breakdown": {
-    "dispersion_correlation": 3.61,
-    "volatility_liquidity": 4.71,
-    "term_structure_skew": 5.31,
-    "options_flow_pc": 3.59,
-    "dealer_hedging_flow": 4.1
+    "dispersion_correlation": 3.35,
+    "volatility_liquidity": 4.15,
+    "term_structure_skew": 5.34,
+    "options_flow_pc": 2.17,
+    "dealer_hedging_flow": 4.08
   },
   "active_stage": 1,
   "stage": {
@@ -87,59 +87,59 @@
     {
       "step": 7,
       "name": "全市场P/C放量扩散 / OPEX出清",
-      "state": "warning"
+      "state": "normal"
     }
   ],
   "term_structure": {
     "regime": "Contango 正向",
     "is_backwardation": false,
-    "vix9d": 18.3,
-    "vix": 18.8,
-    "vxv": 20.6,
+    "vix9d": 17.9,
+    "vix": 18.4,
+    "vxv": 20.3,
     "vanna_threshold": 28.0
   },
   "dealer_estimation_flags": {
     "spx_gex": {
-      "value": 20.2,
+      "value": 21.9,
       "is_estimated": true,
       "tag": "(模型估算)",
-      "display_text": "20.2 (模型估算)",
+      "display_text": "21.9 (模型估算)",
       "source": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
     },
     "dealer_agg_gamma": {
-      "value": 1.4,
+      "value": 1.5,
       "is_estimated": true,
       "tag": "(模型估算)",
-      "display_text": "1.4 (模型估算)",
+      "display_text": "1.5 (模型估算)",
       "source": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
     },
     "net_delta_flow": {
-      "value": 16.0,
+      "value": 12.0,
       "is_estimated": true,
       "tag": "(模型估算)",
-      "display_text": "16.0 (模型估算)",
+      "display_text": "12.0 (模型估算)",
       "source": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
     }
   },
-  "dealer_floor_buffer_b": 10.0,
+  "dealer_floor_buffer_b": 10.1,
   "metrics": {
-    "vixeq_vix": 2.23,
-    "dspx": 37.3,
-    "nvda_price": 151.4,
-    "vix": 18.8,
-    "vix9d": 18.3,
-    "vxv": 20.6,
-    "vix3m": 20.6,
-    "vvix": 89.6,
+    "vixeq_vix": 2.34,
+    "dspx": 39.0,
+    "nvda_price": 150.6,
+    "vix": 18.4,
+    "vix9d": 17.9,
+    "vxv": 20.3,
+    "vix3m": 20.3,
+    "vvix": 88.4,
     "vix_vxv": 0.91,
     "vix9d_vix": 0.97,
-    "skew": 152.6,
-    "equity_pc": 0.56,
-    "total_pc": 0.88,
-    "index_pc": 1.1,
-    "spx_gex": 20.2,
-    "dealer_agg_gamma": 1.4,
-    "net_delta_flow": 16.0
+    "skew": 152.8,
+    "equity_pc": 0.55,
+    "total_pc": 0.81,
+    "index_pc": 1.0,
+    "spx_gex": 21.9,
+    "dealer_agg_gamma": 1.5,
+    "net_delta_flow": 12.0
   },
   "metric_statuses": {
     "vixeq_vix": {
@@ -183,8 +183,8 @@
       "label": "正常"
     },
     "index_pc": {
-      "level": "warning",
-      "label": "警戒"
+      "level": "normal",
+      "label": "正常"
     },
     "spx_gex": {
       "level": "normal",
@@ -267,28 +267,28 @@
     "nvda_price": "yfinance (NVDA)",
     "dspx": "yfinance (^DSPX)",
     "vixeq_vix": "yfinance (^VIXEQ) / yfinance (^VIX)",
-    "equity_pc": "CBOE Daily Stats (2026-12-01)",
-    "total_pc": "CBOE Daily Stats (2026-12-01)",
-    "index_pc": "CBOE Daily Stats (2026-12-01)",
+    "equity_pc": "CBOE Daily Stats (2026-12-02)",
+    "total_pc": "CBOE Daily Stats (2026-12-02)",
+    "index_pc": "CBOE Daily Stats (2026-12-02)",
     "spx_gex": "SPX/VIX/期限倒挂多因子回归 (模型估算)",
     "dealer_agg_gamma": "SPX/VIX/期限倒挂多因子回归 (模型估算)",
     "net_delta_flow": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
   },
-  "vixeq_vix": 2.23,
-  "dspx": 37.3,
-  "nvda_price": 151.4,
-  "vix": 18.8,
-  "vix9d": 18.3,
-  "vxv": 20.6,
-  "vix3m": 20.6,
-  "vvix": 89.6,
+  "vixeq_vix": 2.34,
+  "dspx": 39.0,
+  "nvda_price": 150.6,
+  "vix": 18.4,
+  "vix9d": 17.9,
+  "vxv": 20.3,
+  "vix3m": 20.3,
+  "vvix": 88.4,
   "vix_vxv": 0.91,
   "vix9d_vix": 0.97,
-  "skew": 152.6,
-  "equity_pc": 0.56,
-  "total_pc": 0.88,
-  "index_pc": 1.1,
-  "spx_gex": 20.2,
-  "dealer_agg_gamma": 1.4,
-  "net_delta_flow": 16.0
+  "skew": 152.8,
+  "equity_pc": 0.55,
+  "total_pc": 0.81,
+  "index_pc": 1.0,
+  "spx_gex": 21.9,
+  "dealer_agg_gamma": 1.5,
+  "net_delta_flow": 12.0
 }
