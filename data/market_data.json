@@ -1,27 +1,27 @@
 {
   "date": "2026-12-10",
-  "updated_at_utc": "2026-12-10T10:15:20Z",
+  "updated_at_utc": "2026-12-10T21:30:14Z",
   "data_benchmark_label": "2026-12-10（美股最新交易日 · 含模型估算项）",
   "nvda_support": 150.0,
   "spx_context": {
-    "close": 7258.07,
-    "ret_1d_pct": 0.01,
-    "ma20_dist_pct": -0.88,
+    "close": 7046.57,
+    "ret_1d_pct": -2.91,
+    "ma20_dist_pct": -3.39,
     "nvda_support_level": 150.0
   },
-  "stress_index": 38,
+  "stress_index": 69,
   "stress_breakdown": {
-    "dispersion_correlation": 7.58,
-    "volatility_liquidity": 8.78,
-    "term_structure_skew": 8.23,
+    "dispersion_correlation": 10.71,
+    "volatility_liquidity": 15.73,
+    "term_structure_skew": 14.59,
     "options_flow_pc": 5.18,
-    "dealer_hedging_flow": 8.37
+    "dealer_hedging_flow": 23.1
   },
-  "active_stage": 2,
+  "active_stage": 3,
   "stage": {
-    "active_stage": 2,
+    "active_stage": 3,
     "is_macro_upgraded": false,
-    "badge_text": "阶段二：拥挤见顶与先遣撤退期",
+    "badge_text": "阶段三：负反馈翻转与 Vanna 踩踏加速期",
     "cards": [
       {
         "stage": 1,
@@ -34,15 +34,15 @@
         "stage": 2,
         "code": "STAGE 02",
         "name": "拥挤见顶与先遣撤退期",
-        "status": "active",
-        "status_label": "当前激活"
+        "status": "passed",
+        "status_label": "已演进"
       },
       {
         "stage": 3,
         "code": "STAGE 03",
         "name": "负反馈翻转与 Vanna 踩踏加速期",
-        "status": "watching",
-        "status_label": "观察中"
+        "status": "active",
+        "status_label": "当前激活"
       },
       {
         "stage": 4,
@@ -57,22 +57,22 @@
     {
       "step": 1,
       "name": "相关性抬升",
-      "state": "normal"
+      "state": "danger"
     },
     {
       "step": 2,
       "name": "离散交易降杠杆平仓",
-      "state": "normal"
+      "state": "warning"
     },
     {
       "step": 3,
       "name": "机械买盘消失 & 负Gamma/负Delta顺风",
-      "state": "warning"
+      "state": "danger"
     },
     {
       "step": 4,
       "name": "VIX/VVIX跳升 & 期限倒挂",
-      "state": "warning"
+      "state": "danger"
     },
     {
       "step": 5,
@@ -82,7 +82,7 @@
     {
       "step": 6,
       "name": "机械式砸盘加速器",
-      "state": "normal"
+      "state": "warning"
     },
     {
       "step": 7,
@@ -93,62 +93,62 @@
   "term_structure": {
     "regime": "Backwardation 倒挂",
     "is_backwardation": true,
-    "vix9d": 21.7,
-    "vix": 21.5,
-    "vxv": 22.1,
+    "vix9d": 28.3,
+    "vix": 26.2,
+    "vxv": 25.8,
     "vanna_threshold": 28.0
   },
   "dealer_estimation_flags": {
     "spx_gex": {
-      "value": -10.5,
+      "value": -105.1,
       "is_estimated": true,
       "tag": "(模型估算)",
-      "display_text": "-10.5 (模型估算)",
+      "display_text": "-105.1 (模型估算)",
       "source": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
     },
     "dealer_agg_gamma": {
-      "value": -0.7,
+      "value": -7.9,
       "is_estimated": true,
       "tag": "(模型估算)",
-      "display_text": "-0.7 (模型估算)",
+      "display_text": "-7.9 (模型估算)",
       "source": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
     },
     "net_delta_flow": {
-      "value": -15.0,
+      "value": -150.0,
       "is_estimated": true,
       "tag": "(模型估算)",
-      "display_text": "-15.0 (模型估算)",
+      "display_text": "-150.0 (模型估算)",
       "source": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
     }
   },
-  "dealer_floor_buffer_b": 7.9,
+  "dealer_floor_buffer_b": 0.7,
   "metrics": {
-    "vixeq_vix": 2.12,
-    "dspx": 40.7,
-    "nvda_price": 132.8,
-    "vix": 21.5,
-    "vix9d": 21.7,
-    "vxv": 22.1,
-    "vix3m": 22.1,
-    "vvix": 99.3,
-    "vix_vxv": 0.98,
-    "vix9d_vix": 1.01,
+    "vixeq_vix": 1.77,
+    "dspx": 38.3,
+    "nvda_price": 125.6,
+    "vix": 26.2,
+    "vix9d": 28.3,
+    "vxv": 25.8,
+    "vix3m": 25.8,
+    "vvix": 115.5,
+    "vix_vxv": 1.02,
+    "vix9d_vix": 1.08,
     "skew": 137.0,
     "equity_pc": 0.62,
     "total_pc": 0.99,
     "index_pc": 1.11,
-    "spx_gex": -10.5,
-    "dealer_agg_gamma": -0.7,
-    "net_delta_flow": -15.0
+    "spx_gex": -105.1,
+    "dealer_agg_gamma": -7.9,
+    "net_delta_flow": -150.0
   },
   "metric_statuses": {
     "vixeq_vix": {
-      "level": "warning",
-      "label": "警戒"
-    },
-    "dspx": {
       "level": "danger",
       "label": "触发红线"
+    },
+    "dspx": {
+      "level": "warning",
+      "label": "警戒"
     },
     "nvda_price": {
       "level": "danger",
@@ -159,20 +159,20 @@
       "label": "警戒"
     },
     "vvix": {
-      "level": "normal",
-      "label": "正常"
-    },
-    "vix_vxv": {
       "level": "warning",
       "label": "警戒"
+    },
+    "vix_vxv": {
+      "level": "danger",
+      "label": "触发红线"
     },
     "vix9d_vix": {
       "level": "danger",
       "label": "触发红线"
     },
     "skew": {
-      "level": "normal",
-      "label": "正常"
+      "level": "danger",
+      "label": "触发红线"
     },
     "equity_pc": {
       "level": "normal",
@@ -187,22 +187,22 @@
       "label": "警戒"
     },
     "spx_gex": {
-      "level": "warning",
-      "label": "警戒"
+      "level": "danger",
+      "label": "触发红线"
     },
     "dealer_agg_gamma": {
-      "level": "warning",
-      "label": "警戒"
+      "level": "danger",
+      "label": "触发红线"
     },
     "net_delta_flow": {
-      "level": "warning",
-      "label": "警戒"
+      "level": "danger",
+      "label": "触发红线"
     }
   },
   "checklist": {
     "risk_triggered_count": 0,
     "risk_total": 4,
-    "repair_triggered_count": 3,
+    "repair_triggered_count": 0,
     "repair_total": 4,
     "risk_items": [
       {
@@ -235,13 +235,13 @@
         "id": "repair_1",
         "title": "月度 OPEX 交割日落地，Net Delta 与 GEX 出现周期性重置回拉",
         "subtitle": "SPX GEX 收窄至 -30B 以上或 Net Delta 回升至零轴上方",
-        "triggered": true
+        "triggered": false
       },
       {
         "id": "repair_2",
         "title": "VVIX 率先跌回 110 红线下方（尾险挤兑降温）",
         "subtitle": "对 VIX 看涨期权的恐慌性抢筹退潮",
-        "triggered": true
+        "triggered": false
       },
       {
         "id": "repair_3",
@@ -253,7 +253,7 @@
         "id": "repair_4",
         "title": "VIXEQ/VIX 在 1.6 附近止跌企稳，隐含相关性停止飙升",
         "subtitle": "离散交易平仓止血（VIXEQ/VIX >= 1.70 且 VIX < 25）",
-        "triggered": true
+        "triggered": false
       }
     ]
   },
@@ -274,21 +274,21 @@
     "dealer_agg_gamma": "SPX/VIX/期限倒挂多因子回归 (模型估算)",
     "net_delta_flow": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
   },
-  "vixeq_vix": 2.12,
-  "dspx": 40.7,
-  "nvda_price": 132.8,
-  "vix": 21.5,
-  "vix9d": 21.7,
-  "vxv": 22.1,
-  "vix3m": 22.1,
-  "vvix": 99.3,
-  "vix_vxv": 0.98,
-  "vix9d_vix": 1.01,
+  "vixeq_vix": 1.77,
+  "dspx": 38.3,
+  "nvda_price": 125.6,
+  "vix": 26.2,
+  "vix9d": 28.3,
+  "vxv": 25.8,
+  "vix3m": 25.8,
+  "vvix": 115.5,
+  "vix_vxv": 1.02,
+  "vix9d_vix": 1.08,
   "skew": 137.0,
   "equity_pc": 0.62,
   "total_pc": 0.99,
   "index_pc": 1.11,
-  "spx_gex": -10.5,
-  "dealer_agg_gamma": -0.7,
-  "net_delta_flow": -15.0
+  "spx_gex": -105.1,
+  "dealer_agg_gamma": -7.9,
+  "net_delta_flow": -150.0
 }
