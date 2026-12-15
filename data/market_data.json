@@ -1,21 +1,21 @@
 {
-  "date": "2026-12-11",
-  "updated_at_utc": "2026-12-12T11:46:29Z",
-  "data_benchmark_label": "2026-12-11（美股最新交易日 · 含模型估算项）",
+  "date": "2026-12-15",
+  "updated_at_utc": "2026-12-15T15:57:47Z",
+  "data_benchmark_label": "2026-12-15（美股最新交易日 · 含模型估算项）",
   "nvda_support": 150.0,
   "spx_context": {
-    "close": 7066.17,
-    "ret_1d_pct": 0.28,
-    "ma20_dist_pct": -2.77,
+    "close": 6947.93,
+    "ret_1d_pct": -0.52,
+    "ma20_dist_pct": -3.7,
     "nvda_support_level": 150.0
   },
-  "stress_index": 40,
+  "stress_index": 52,
   "stress_breakdown": {
-    "dispersion_correlation": 9.3,
-    "volatility_liquidity": 11.5,
-    "term_structure_skew": 7.09,
-    "options_flow_pc": 4.12,
-    "dealer_hedging_flow": 8.46
+    "dispersion_correlation": 10.2,
+    "volatility_liquidity": 12.34,
+    "term_structure_skew": 9.63,
+    "options_flow_pc": 6.2,
+    "dealer_hedging_flow": 13.6
   },
   "active_stage": 2,
   "stage": {
@@ -67,12 +67,12 @@
     {
       "step": 3,
       "name": "机械买盘消失 & 负Gamma/负Delta顺风",
-      "state": "warning"
+      "state": "danger"
     },
     {
       "step": 4,
       "name": "VIX/VVIX跳升 & 期限倒挂",
-      "state": "normal"
+      "state": "warning"
     },
     {
       "step": 5,
@@ -82,7 +82,7 @@
     {
       "step": 6,
       "name": "机械式砸盘加速器",
-      "state": "normal"
+      "state": "warning"
     },
     {
       "step": 7,
@@ -91,55 +91,55 @@
     }
   ],
   "term_structure": {
-    "regime": "Contango 正向",
-    "is_backwardation": false,
-    "vix9d": 23.3,
-    "vix": 23.2,
-    "vxv": 24.2,
+    "regime": "Backwardation 倒挂",
+    "is_backwardation": true,
+    "vix9d": 25.3,
+    "vix": 25.0,
+    "vxv": 25.5,
     "vanna_threshold": 28.0
   },
   "dealer_estimation_flags": {
     "spx_gex": {
-      "value": -20.9,
+      "value": -52.9,
       "is_estimated": true,
       "tag": "(模型估算)",
-      "display_text": "-20.9 (模型估算)",
+      "display_text": "-52.9 (模型估算)",
       "source": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
     },
     "dealer_agg_gamma": {
-      "value": -1.4,
+      "value": -3.7,
       "is_estimated": true,
       "tag": "(模型估算)",
-      "display_text": "-1.4 (模型估算)",
+      "display_text": "-3.7 (模型估算)",
       "source": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
     },
     "net_delta_flow": {
-      "value": 11.0,
+      "value": -38.0,
       "is_estimated": true,
       "tag": "(模型估算)",
-      "display_text": "11.0 (模型估算)",
+      "display_text": "-38.0 (模型估算)",
       "source": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
     }
   },
-  "dealer_floor_buffer_b": 7.2,
+  "dealer_floor_buffer_b": 4.9,
   "metrics": {
-    "vixeq_vix": 1.92,
-    "dspx": 37.8,
-    "nvda_price": 127.5,
-    "vix": 23.2,
-    "vix9d": 23.3,
-    "vxv": 24.2,
-    "vix3m": 24.2,
-    "vvix": 106.2,
-    "vix_vxv": 0.96,
-    "vix9d_vix": 1.0,
-    "skew": 140.9,
-    "equity_pc": 0.58,
-    "total_pc": 0.91,
-    "index_pc": 1.11,
-    "spx_gex": -20.9,
-    "dealer_agg_gamma": -1.4,
-    "net_delta_flow": 11.0
+    "vixeq_vix": 1.82,
+    "dspx": 37.9,
+    "nvda_price": 120.9,
+    "vix": 25.0,
+    "vix9d": 25.3,
+    "vxv": 25.5,
+    "vix3m": 25.5,
+    "vvix": 103.3,
+    "vix_vxv": 0.98,
+    "vix9d_vix": 1.01,
+    "skew": 143.6,
+    "equity_pc": 0.67,
+    "total_pc": 1.01,
+    "index_pc": 1.15,
+    "spx_gex": -52.9,
+    "dealer_agg_gamma": -3.7,
+    "net_delta_flow": -38.0
   },
   "metric_statuses": {
     "vixeq_vix": {
@@ -167,42 +167,42 @@
       "label": "警戒"
     },
     "vix9d_vix": {
-      "level": "warning",
-      "label": "警戒"
+      "level": "danger",
+      "label": "触发红线"
     },
     "skew": {
-      "level": "normal",
-      "label": "正常"
+      "level": "danger",
+      "label": "触发红线"
     },
     "equity_pc": {
       "level": "normal",
       "label": "正常"
     },
     "total_pc": {
-      "level": "normal",
-      "label": "正常"
+      "level": "warning",
+      "label": "警戒"
     },
     "index_pc": {
       "level": "warning",
       "label": "警戒"
     },
     "spx_gex": {
-      "level": "warning",
-      "label": "警戒"
+      "level": "danger",
+      "label": "触发红线"
     },
     "dealer_agg_gamma": {
-      "level": "warning",
-      "label": "警戒"
+      "level": "danger",
+      "label": "触发红线"
     },
     "net_delta_flow": {
-      "level": "normal",
-      "label": "正常"
+      "level": "danger",
+      "label": "触发红线"
     }
   },
   "checklist": {
     "risk_triggered_count": 0,
     "risk_total": 4,
-    "repair_triggered_count": 3,
+    "repair_triggered_count": 1,
     "repair_total": 4,
     "risk_items": [
       {
@@ -235,7 +235,7 @@
         "id": "repair_1",
         "title": "月度 OPEX 交割日落地，Net Delta 与 GEX 出现周期性重置回拉",
         "subtitle": "SPX GEX 收窄至 -30B 以上或 Net Delta 回升至零轴上方",
-        "triggered": true
+        "triggered": false
       },
       {
         "id": "repair_2",
@@ -253,7 +253,7 @@
         "id": "repair_4",
         "title": "VIXEQ/VIX 在 1.6 附近止跌企稳，隐含相关性停止飙升",
         "subtitle": "离散交易平仓止血（VIXEQ/VIX >= 1.70 且 VIX < 25）",
-        "triggered": true
+        "triggered": false
       }
     ]
   },
@@ -267,28 +267,28 @@
     "nvda_price": "yfinance (NVDA)",
     "dspx": "yfinance (^DSPX)",
     "vixeq_vix": "yfinance (^VIXEQ) / yfinance (^VIX)",
-    "equity_pc": "CBOE Daily Stats (2026-12-11)",
-    "total_pc": "CBOE Daily Stats (2026-12-11)",
-    "index_pc": "CBOE Daily Stats (2026-12-11)",
+    "equity_pc": "CBOE Daily Stats (2026-12-14)",
+    "total_pc": "CBOE Daily Stats (2026-12-14)",
+    "index_pc": "CBOE Daily Stats (2026-12-14)",
     "spx_gex": "SPX/VIX/期限倒挂多因子回归 (模型估算)",
     "dealer_agg_gamma": "SPX/VIX/期限倒挂多因子回归 (模型估算)",
     "net_delta_flow": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
   },
-  "vixeq_vix": 1.92,
-  "dspx": 37.8,
-  "nvda_price": 127.5,
-  "vix": 23.2,
-  "vix9d": 23.3,
-  "vxv": 24.2,
-  "vix3m": 24.2,
-  "vvix": 106.2,
-  "vix_vxv": 0.96,
-  "vix9d_vix": 1.0,
-  "skew": 140.9,
-  "equity_pc": 0.58,
-  "total_pc": 0.91,
-  "index_pc": 1.11,
-  "spx_gex": -20.9,
-  "dealer_agg_gamma": -1.4,
-  "net_delta_flow": 11.0
+  "vixeq_vix": 1.82,
+  "dspx": 37.9,
+  "nvda_price": 120.9,
+  "vix": 25.0,
+  "vix9d": 25.3,
+  "vxv": 25.5,
+  "vix3m": 25.5,
+  "vvix": 103.3,
+  "vix_vxv": 0.98,
+  "vix9d_vix": 1.01,
+  "skew": 143.6,
+  "equity_pc": 0.67,
+  "total_pc": 1.01,
+  "index_pc": 1.15,
+  "spx_gex": -52.9,
+  "dealer_agg_gamma": -3.7,
+  "net_delta_flow": -38.0
 }
