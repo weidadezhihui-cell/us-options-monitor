@@ -1,21 +1,21 @@
 {
-  "date": "2026-12-15",
-  "updated_at_utc": "2026-12-15T15:57:47Z",
-  "data_benchmark_label": "2026-12-15（美股最新交易日 · 含模型估算项）",
+  "date": "2026-12-16",
+  "updated_at_utc": "2026-12-16T09:43:58Z",
+  "data_benchmark_label": "2026-12-16（美股最新交易日 · 含模型估算项）",
   "nvda_support": 150.0,
   "spx_context": {
-    "close": 6947.93,
-    "ret_1d_pct": -0.52,
-    "ma20_dist_pct": -3.7,
+    "close": 6984.58,
+    "ret_1d_pct": -1.15,
+    "ma20_dist_pct": -3.51,
     "nvda_support_level": 150.0
   },
-  "stress_index": 52,
+  "stress_index": 51,
   "stress_breakdown": {
-    "dispersion_correlation": 10.2,
-    "volatility_liquidity": 12.34,
-    "term_structure_skew": 9.63,
-    "options_flow_pc": 6.2,
-    "dealer_hedging_flow": 13.6
+    "dispersion_correlation": 9.79,
+    "volatility_liquidity": 12.15,
+    "term_structure_skew": 8.77,
+    "options_flow_pc": 6.85,
+    "dealer_hedging_flow": 13.38
   },
   "active_stage": 2,
   "stage": {
@@ -72,7 +72,7 @@
     {
       "step": 4,
       "name": "VIX/VVIX跳升 & 期限倒挂",
-      "state": "warning"
+      "state": "normal"
     },
     {
       "step": 5,
@@ -94,52 +94,52 @@
     "regime": "Backwardation 倒挂",
     "is_backwardation": true,
     "vix9d": 25.3,
-    "vix": 25.0,
-    "vxv": 25.5,
+    "vix": 24.3,
+    "vxv": 25.1,
     "vanna_threshold": 28.0
   },
   "dealer_estimation_flags": {
     "spx_gex": {
-      "value": -52.9,
+      "value": -48.8,
       "is_estimated": true,
       "tag": "(模型估算)",
-      "display_text": "-52.9 (模型估算)",
+      "display_text": "-48.8 (模型估算)",
       "source": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
     },
     "dealer_agg_gamma": {
-      "value": -3.7,
+      "value": -3.5,
       "is_estimated": true,
       "tag": "(模型估算)",
-      "display_text": "-3.7 (模型估算)",
+      "display_text": "-3.5 (模型估算)",
       "source": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
     },
     "net_delta_flow": {
-      "value": -38.0,
+      "value": -42.0,
       "is_estimated": true,
       "tag": "(模型估算)",
-      "display_text": "-38.0 (模型估算)",
+      "display_text": "-42.0 (模型估算)",
       "source": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
     }
   },
-  "dealer_floor_buffer_b": 4.9,
+  "dealer_floor_buffer_b": 5.1,
   "metrics": {
-    "vixeq_vix": 1.82,
-    "dspx": 37.9,
-    "nvda_price": 120.9,
-    "vix": 25.0,
+    "vixeq_vix": 1.87,
+    "dspx": 38.1,
+    "nvda_price": 123.6,
+    "vix": 24.3,
     "vix9d": 25.3,
-    "vxv": 25.5,
-    "vix3m": 25.5,
-    "vvix": 103.3,
-    "vix_vxv": 0.98,
-    "vix9d_vix": 1.01,
+    "vxv": 25.1,
+    "vix3m": 25.1,
+    "vvix": 105.1,
+    "vix_vxv": 0.97,
+    "vix9d_vix": 1.04,
     "skew": 143.6,
-    "equity_pc": 0.67,
-    "total_pc": 1.01,
-    "index_pc": 1.15,
-    "spx_gex": -52.9,
-    "dealer_agg_gamma": -3.7,
-    "net_delta_flow": -38.0
+    "equity_pc": 0.66,
+    "total_pc": 1.04,
+    "index_pc": 1.22,
+    "spx_gex": -48.8,
+    "dealer_agg_gamma": -3.5,
+    "net_delta_flow": -42.0
   },
   "metric_statuses": {
     "vixeq_vix": {
@@ -171,8 +171,8 @@
       "label": "触发红线"
     },
     "skew": {
-      "level": "danger",
-      "label": "触发红线"
+      "level": "normal",
+      "label": "正常"
     },
     "equity_pc": {
       "level": "normal",
@@ -202,7 +202,7 @@
   "checklist": {
     "risk_triggered_count": 0,
     "risk_total": 4,
-    "repair_triggered_count": 1,
+    "repair_triggered_count": 2,
     "repair_total": 4,
     "risk_items": [
       {
@@ -253,7 +253,7 @@
         "id": "repair_4",
         "title": "VIXEQ/VIX 在 1.6 附近止跌企稳，隐含相关性停止飙升",
         "subtitle": "离散交易平仓止血（VIXEQ/VIX >= 1.70 且 VIX < 25）",
-        "triggered": false
+        "triggered": true
       }
     ]
   },
@@ -267,28 +267,28 @@
     "nvda_price": "yfinance (NVDA)",
     "dspx": "yfinance (^DSPX)",
     "vixeq_vix": "yfinance (^VIXEQ) / yfinance (^VIX)",
-    "equity_pc": "CBOE Daily Stats (2026-12-14)",
-    "total_pc": "CBOE Daily Stats (2026-12-14)",
-    "index_pc": "CBOE Daily Stats (2026-12-14)",
+    "equity_pc": "CBOE Daily Stats (2026-12-15)",
+    "total_pc": "CBOE Daily Stats (2026-12-15)",
+    "index_pc": "CBOE Daily Stats (2026-12-15)",
     "spx_gex": "SPX/VIX/期限倒挂多因子回归 (模型估算)",
     "dealer_agg_gamma": "SPX/VIX/期限倒挂多因子回归 (模型估算)",
     "net_delta_flow": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
   },
-  "vixeq_vix": 1.82,
-  "dspx": 37.9,
-  "nvda_price": 120.9,
-  "vix": 25.0,
+  "vixeq_vix": 1.87,
+  "dspx": 38.1,
+  "nvda_price": 123.6,
+  "vix": 24.3,
   "vix9d": 25.3,
-  "vxv": 25.5,
-  "vix3m": 25.5,
-  "vvix": 103.3,
-  "vix_vxv": 0.98,
-  "vix9d_vix": 1.01,
+  "vxv": 25.1,
+  "vix3m": 25.1,
+  "vvix": 105.1,
+  "vix_vxv": 0.97,
+  "vix9d_vix": 1.04,
   "skew": 143.6,
-  "equity_pc": 0.67,
-  "total_pc": 1.01,
-  "index_pc": 1.15,
-  "spx_gex": -52.9,
-  "dealer_agg_gamma": -3.7,
-  "net_delta_flow": -38.0
+  "equity_pc": 0.66,
+  "total_pc": 1.04,
+  "index_pc": 1.22,
+  "spx_gex": -48.8,
+  "dealer_agg_gamma": -3.5,
+  "net_delta_flow": -42.0
 }
