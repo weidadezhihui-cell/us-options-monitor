@@ -1,27 +1,27 @@
 {
   "date": "2026-12-16",
-  "updated_at_utc": "2026-12-16T09:43:58Z",
+  "updated_at_utc": "2026-12-17T02:06:57Z",
   "data_benchmark_label": "2026-12-16（美股最新交易日 · 含模型估算项）",
   "nvda_support": 150.0,
   "spx_context": {
-    "close": 6984.58,
-    "ret_1d_pct": -1.15,
-    "ma20_dist_pct": -3.51,
+    "close": 6974.08,
+    "ret_1d_pct": 1.17,
+    "ma20_dist_pct": -3.06,
     "nvda_support_level": 150.0
   },
-  "stress_index": 51,
+  "stress_index": 43,
   "stress_breakdown": {
-    "dispersion_correlation": 9.79,
-    "volatility_liquidity": 12.15,
-    "term_structure_skew": 8.77,
+    "dispersion_correlation": 9.42,
+    "volatility_liquidity": 10.72,
+    "term_structure_skew": 6.86,
     "options_flow_pc": 6.85,
-    "dealer_hedging_flow": 13.38
+    "dealer_hedging_flow": 8.85
   },
-  "active_stage": 2,
+  "active_stage": 4,
   "stage": {
-    "active_stage": 2,
+    "active_stage": 4,
     "is_macro_upgraded": false,
-    "badge_text": "阶段二：拥挤见顶与先遣撤退期",
+    "badge_text": "阶段四：极端出清与反向 Vanna 修复期",
     "cards": [
       {
         "stage": 1,
@@ -34,22 +34,22 @@
         "stage": 2,
         "code": "STAGE 02",
         "name": "拥挤见顶与先遣撤退期",
-        "status": "active",
-        "status_label": "当前激活"
+        "status": "passed",
+        "status_label": "已演进"
       },
       {
         "stage": 3,
         "code": "STAGE 03",
         "name": "负反馈翻转与 Vanna 踩踏加速期",
-        "status": "watching",
-        "status_label": "观察中"
+        "status": "passed",
+        "status_label": "已演进"
       },
       {
         "stage": 4,
         "code": "STAGE 04",
         "name": "极端出清与反向 Vanna 修复期",
-        "status": "watching",
-        "status_label": "观察中"
+        "status": "active",
+        "status_label": "当前激活"
       }
     ]
   },
@@ -67,7 +67,7 @@
     {
       "step": 3,
       "name": "机械买盘消失 & 负Gamma/负Delta顺风",
-      "state": "danger"
+      "state": "warning"
     },
     {
       "step": 4,
@@ -82,7 +82,7 @@
     {
       "step": 6,
       "name": "机械式砸盘加速器",
-      "state": "warning"
+      "state": "normal"
     },
     {
       "step": 7,
@@ -91,55 +91,55 @@
     }
   ],
   "term_structure": {
-    "regime": "Backwardation 倒挂",
-    "is_backwardation": true,
-    "vix9d": 25.3,
-    "vix": 24.3,
-    "vxv": 25.1,
+    "regime": "Contango 正向",
+    "is_backwardation": false,
+    "vix9d": 23.2,
+    "vix": 23.8,
+    "vxv": 24.5,
     "vanna_threshold": 28.0
   },
   "dealer_estimation_flags": {
     "spx_gex": {
-      "value": -48.8,
+      "value": -24.7,
       "is_estimated": true,
       "tag": "(模型估算)",
-      "display_text": "-48.8 (模型估算)",
+      "display_text": "-24.7 (模型估算)",
       "source": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
     },
     "dealer_agg_gamma": {
-      "value": -3.5,
+      "value": -1.5,
       "is_estimated": true,
       "tag": "(模型估算)",
-      "display_text": "-3.5 (模型估算)",
+      "display_text": "-1.5 (模型估算)",
       "source": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
     },
     "net_delta_flow": {
-      "value": -42.0,
+      "value": 8.0,
       "is_estimated": true,
       "tag": "(模型估算)",
-      "display_text": "-42.0 (模型估算)",
+      "display_text": "8.0 (模型估算)",
       "source": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
     }
   },
-  "dealer_floor_buffer_b": 5.1,
+  "dealer_floor_buffer_b": 7.1,
   "metrics": {
-    "vixeq_vix": 1.87,
-    "dspx": 38.1,
-    "nvda_price": 123.6,
-    "vix": 24.3,
-    "vix9d": 25.3,
-    "vxv": 25.1,
-    "vix3m": 25.1,
-    "vvix": 105.1,
+    "vixeq_vix": 1.93,
+    "dspx": 39.2,
+    "nvda_price": 119.2,
+    "vix": 23.8,
+    "vix9d": 23.2,
+    "vxv": 24.5,
+    "vix3m": 24.5,
+    "vvix": 99.9,
     "vix_vxv": 0.97,
-    "vix9d_vix": 1.04,
-    "skew": 143.6,
+    "vix9d_vix": 0.98,
+    "skew": 139.5,
     "equity_pc": 0.66,
     "total_pc": 1.04,
     "index_pc": 1.22,
-    "spx_gex": -48.8,
-    "dealer_agg_gamma": -3.5,
-    "net_delta_flow": -42.0
+    "spx_gex": -24.7,
+    "dealer_agg_gamma": -1.5,
+    "net_delta_flow": 8.0
   },
   "metric_statuses": {
     "vixeq_vix": {
@@ -167,8 +167,8 @@
       "label": "警戒"
     },
     "vix9d_vix": {
-      "level": "danger",
-      "label": "触发红线"
+      "level": "warning",
+      "label": "警戒"
     },
     "skew": {
       "level": "normal",
@@ -187,22 +187,22 @@
       "label": "警戒"
     },
     "spx_gex": {
-      "level": "danger",
-      "label": "触发红线"
+      "level": "warning",
+      "label": "警戒"
     },
     "dealer_agg_gamma": {
-      "level": "danger",
-      "label": "触发红线"
+      "level": "warning",
+      "label": "警戒"
     },
     "net_delta_flow": {
-      "level": "danger",
-      "label": "触发红线"
+      "level": "normal",
+      "label": "正常"
     }
   },
   "checklist": {
     "risk_triggered_count": 0,
     "risk_total": 4,
-    "repair_triggered_count": 2,
+    "repair_triggered_count": 4,
     "repair_total": 4,
     "risk_items": [
       {
@@ -235,7 +235,7 @@
         "id": "repair_1",
         "title": "月度 OPEX 交割日落地，Net Delta 与 GEX 出现周期性重置回拉",
         "subtitle": "SPX GEX 收窄至 -30B 以上或 Net Delta 回升至零轴上方",
-        "triggered": false
+        "triggered": true
       },
       {
         "id": "repair_2",
@@ -247,7 +247,7 @@
         "id": "repair_3",
         "title": "VIX/VXV 与 VIX9D/VIX 双双回落至 1.00 以下（解除 Vanna 倒挂条件）",
         "subtitle": "波动率期限结构由 Backwardation 恢复至 Contango",
-        "triggered": false
+        "triggered": true
       },
       {
         "id": "repair_4",
@@ -274,21 +274,21 @@
     "dealer_agg_gamma": "SPX/VIX/期限倒挂多因子回归 (模型估算)",
     "net_delta_flow": "SPX/VIX/期限倒挂多因子回归 (模型估算)"
   },
-  "vixeq_vix": 1.87,
-  "dspx": 38.1,
-  "nvda_price": 123.6,
-  "vix": 24.3,
-  "vix9d": 25.3,
-  "vxv": 25.1,
-  "vix3m": 25.1,
-  "vvix": 105.1,
+  "vixeq_vix": 1.93,
+  "dspx": 39.2,
+  "nvda_price": 119.2,
+  "vix": 23.8,
+  "vix9d": 23.2,
+  "vxv": 24.5,
+  "vix3m": 24.5,
+  "vvix": 99.9,
   "vix_vxv": 0.97,
-  "vix9d_vix": 1.04,
-  "skew": 143.6,
+  "vix9d_vix": 0.98,
+  "skew": 139.5,
   "equity_pc": 0.66,
   "total_pc": 1.04,
   "index_pc": 1.22,
-  "spx_gex": -48.8,
-  "dealer_agg_gamma": -3.5,
-  "net_delta_flow": -42.0
+  "spx_gex": -24.7,
+  "dealer_agg_gamma": -1.5,
+  "net_delta_flow": 8.0
 }
