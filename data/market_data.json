@@ -1,6 +1,6 @@
 {
   "date": "2026-12-31",
-  "updated_at_utc": "2027-01-01T02:32:14Z",
+  "updated_at_utc": "2027-01-02T02:30:17Z",
   "data_benchmark_label": "2026-12-31（美股最新交易日 · 含模型估算项）",
   "nvda_support": 150.0,
   "spx_context": {
@@ -11,7 +11,7 @@
   },
   "stress_index": 20,
   "stress_breakdown": {
-    "dispersion_correlation": 5.09,
+    "dispersion_correlation": 5.34,
     "volatility_liquidity": 3.56,
     "term_structure_skew": 0.92,
     "options_flow_pc": 4.4,
@@ -125,7 +125,7 @@
   "metrics": {
     "vixeq_vix": 2.38,
     "dspx": 38.2,
-    "nvda_price": 136.7,
+    "nvda_price": 134.8,
     "vix": 17.7,
     "vix9d": 15.3,
     "vxv": 19.8,
@@ -276,7 +276,7 @@
   },
   "vixeq_vix": 2.38,
   "dspx": 38.2,
-  "nvda_price": 136.7,
+  "nvda_price": 134.8,
   "vix": 17.7,
   "vix9d": 15.3,
   "vxv": 19.8,
